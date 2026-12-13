@@ -2,5 +2,6 @@
 import { LeaveWorkspace } from '@/absence/requests/LeaveWorkspace';
 
 export default function LeavePage() {
-  return <LeaveWorkspace />;
+  const activeOrgId = 'default';
+  return <LeaveWorkspace activeOrgId={activeOrgId} />;
 }

@@ -1,77 +1,79 @@
 import Dexie, { type Table } from 'dexie';
 
 export interface Organization {
-  id: string;
+  id?: string;
   name: string;
   category: string;
   currency: string;
   timezone: string;
   workweek: number[];
-  defaultWorkingHours: number;
-  payrollFrequency: string;
+  defaultHours: number;
+  payrollFrequency: 'monthly' | 'biweekly' | 'weekly';
   createdAt: Date;
 }
 
 export interface Employee {
-  id: string;
+  id?: string;
   organizationId: string;
   employeeId: string;
   firstName: string;
   lastName: string;
   middleName?: string;
-  positionId: string;
-  departmentId: string;
+  positionId?: string;
+  departmentId?: string;
   managerId?: string;
-  employmentType: string;
+  employmentType: 'full-time' | 'part-time' | 'contract' | 'temporary' | 'internship';
   hireDate: Date;
   contractEndDate?: Date;
   workLocation?: string;
   phone?: string;
   email?: string;
-  status: string;
+  status: 'active' | 'onboarding' | 'on-leave' | 'inactive' | 'ended';
   notes?: string;
-  avatar?: string;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface Department {
-  id: string;
+  id?: string;
   organizationId: string;
   name: string;
-  description?: string;
   code?: string;
+  description?: string;
   managerId?: string;
   parentId?: string;
-  color: string;
-  status: string;
+  color?: string;
+  status: 'active' | 'inactive';
 }
 
 export interface Position {
-  id: string;
+  id?: string;
   organizationId: string;
   title: string;
   departmentId?: string;
   description?: string;
   employmentType?: string;
-  salaryRangeMin?: number;
-  salaryRangeMax?: number;
-  status: string;
+  salaryRangeMin?: string;
+  salaryRangeMax?: string;
+  status: 'active' | 'inactive';
 }
 
 export interface AttendanceRecord {
-  id: string;
+  id?: string;
   organizationId: string;
   employeeId: string;
   date: Date;
   checkIn?: Date;
   checkOut?: Date;
   breakMinutes: number;
-  status: string;
+  status: 'present' | 'late' | 'absent' | 'leave' | 'sick' | 'holiday' | 'dayoff' | 'remote' | 'incomplete';
   notes?: string;
-  corrected: boolean;
+  correctionHistory?: string;
+  createdAt: Date;
 }
 
 export interface LeaveRequest {
-  id: string;
+  id?: string;
   organizationId: string;
   employeeId: string;
   leaveTypeId: string;
@@ -80,43 +82,35 @@ export interface LeaveRequest {
   isPartialDay: boolean;
   partialHours?: number;
   notes?: string;
-  status: string;
+  status: 'draft' | 'pending' | 'approved' | 'rejected' | 'cancelled';
   createdAt: Date;
+  reviewedAt?: Date;
 }
 
 export interface PayrollPeriod {
-  id: string;
-  organizationId: string;
-  startDate: Date;
-  endDate: Date;
-  status: string;
-  createdAt: Date;
-}
-
-export interface Compensation {
-  id: string;
-  organizationId: string;
-  employeeId: string;
-  salaryType: string;
-  baseAmount: number;
-  currency: string;
-  effectiveDate: Date;
-  standardHours: number;
-}
-
-export interface ShiftTemplate {
-  id: string;
+  id?: string;
   organizationId: string;
   name: string;
-  startTime: string;
-  endTime: string;
-  breakMinutes: number;
-  color: string;
-  weekdays: number[];
+  startDate: Date;
+  endDate: Date;
+  status: 'draft' | 'calculated' | 'under-review' | 'finalized' | 'paid' | 'reversed';
   createdAt: Date;
+  finalizedAt?: Date;
 }
 
-class XodimProDatabase extends Dexie {
+export interface CompensationHistory {
+  id?: string;
+  employeeId: string;
+  salaryType: 'monthly' | 'hourly' | 'daily' | 'fixed-contract';
+  baseAmount: string;
+  currency: string;
+  effectiveDate: Date;
+  standardHours?: number;
+  overtimeMultiplier?: string;
+  allowances?: string;
+}
+
+class XodimProDB extends Dexie {
   organizations!: Table<Organization>;
   employees!: Table<Employee>;
   departments!: Table<Department>;
@@ -124,23 +118,25 @@ class XodimProDatabase extends Dexie {
   attendanceRecords!: Table<AttendanceRecord>;
   leaveRequests!: Table<LeaveRequest>;
   payrollPeriods!: Table<PayrollPeriod>;
-  compensations!: Table<Compensation>;
-  shiftTemplates!: Table<ShiftTemplate>;
+  compensationHistory!: Table<CompensationHistory>;
+  compensations!: Table<CompensationHistory>;
 
   constructor() {
     super('XodimProDB');
-    this.version(2).stores({
-      organizations: 'id, name, createdAt',
-      employees: 'id, organizationId, employeeId, departmentId, positionId, status, hireDate',
+    this.version(1).stores({
+      organizations: 'id, name',
+      employees: 'id, organizationId, employeeId, departmentId, managerId, status',
       departments: 'id, organizationId, parentId, status',
       positions: 'id, organizationId, departmentId, status',
       attendanceRecords: 'id, organizationId, employeeId, date, status',
-      leaveRequests: 'id, organizationId, employeeId, startDate, status',
-      payrollPeriods: 'id, organizationId, startDate, endDate, status',
-      compensations: 'id, organizationId, employeeId, effectiveDate',
-      shiftTemplates: 'id, organizationId, name',
+      leaveRequests: 'id, organizationId, employeeId, status, startDate',
+      payrollPeriods: 'id, organizationId, status, startDate',
+      compensationHistory: 'id, employeeId, effectiveDate',
+    });
+    this.version(2).stores({
+      compensations: 'id, employeeId, effectiveDate',
     });
   }
 }
 
-export const db = new XodimProDatabase();
+export const db = new XodimProDB();

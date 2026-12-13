@@ -1,103 +1,109 @@
 import { db } from '@/persistence/database/db';
 
-export async function seedDemoData() {
-  const orgId = 'demo-org-001';
+const DEPARTMENTS = [
+  { id: 'dept-1', name: 'Boshqaruv', code: 'MGMT', color: '#264653' },
+  { id: 'dept-2', name: 'Savdo', code: 'SALES', color: '#E76F51' },
+  { id: 'dept-3', name: 'Marketing', code: 'MKT', color: '#E9C46A' },
+  { id: 'dept-4', name: 'Moliya', code: 'FIN', color: '#A8BFA3' },
+  { id: 'dept-5', name: 'IT', code: 'IT', color: '#264653' },
+  { id: 'dept-6', name: 'HR', code: 'HR', color: '#E76F51' },
+];
 
-  // 1. Tashkilot
+const POSITIONS = [
+  { id: 'pos-1', title: 'Direktor', dept: 'dept-1' },
+  { id: 'pos-2', title: 'Savdo menejeri', dept: 'dept-2' },
+  { id: 'pos-3', title: 'Marketing mutaxassisi', dept: 'dept-3' },
+  { id: 'pos-4', title: 'Buxgalter', dept: 'dept-4' },
+  { id: 'pos-5', title: 'Dasturchi', dept: 'dept-5' },
+  { id: 'pos-6', title: 'HR menejeri', dept: 'dept-6' },
+];
+
+export interface SeedResult {
+  organizationId: string;
+  employees: number;
+  departments: number;
+  positions: number;
+}
+
+export async function seedDemoData(orgId?: string): Promise<SeedResult> {
+  const organizationId = orgId || 'demo-org';
+
   await db.organizations.put({
-    id: orgId,
+    id: organizationId,
     name: 'XodimPro Demo Company',
-    category: 'Texnologiya',
+    category: 'IT',
     currency: 'UZS',
     timezone: 'Asia/Tashkent',
     workweek: [1, 2, 3, 4, 5],
-    defaultWorkingHours: 8,
+    defaultHours: 8,
     payrollFrequency: 'monthly',
     createdAt: new Date(),
   });
 
-  // 2. Bo'limlar
-  const departments = [
-    { id: 'dept-1', name: 'Sotuv', color: '#E76F51' },
-    { id: 'dept-2', name: 'Marketing', color: '#E9C46A' },
-    { id: 'dept-3', name: 'Buxgalteriya', color: '#264653' },
-    { id: 'dept-4', name: 'Ombor', color: '#A8BFA3' },
-    { id: 'dept-5', name: 'IT', color: '#6D597A' },
-    { id: 'dept-6', name: 'HR', color: '#B56576' },
-  ];
+  const departments = DEPARTMENTS.map((d) => ({
+    id: d.id,
+    organizationId,
+    name: d.name,
+    code: d.code,
+    color: d.color,
+    status: 'active' as const,
+  }));
+  await db.departments.bulkPut(departments);
 
-  for (const dept of departments) {
-    await db.departments.put({
-      id: dept.id,
-      organizationId: orgId,
-      name: dept.name,
-      color: dept.color,
-      status: 'active',
-    });
-  }
+  const positions = POSITIONS.map((p) => ({
+    id: p.id,
+    organizationId,
+    title: p.title,
+    departmentId: p.dept,
+    status: 'active' as const,
+  }));
+  await db.positions.bulkPut(positions);
 
-  // 3. Lavozimlar
-  const positions = [
-    { id: 'pos-1', title: 'Sotuv menejeri', dept: 'dept-1' },
-    { id: 'pos-2', title: 'Marketolog', dept: 'dept-2' },
-    { id: 'pos-3', title: 'Buxgalter', dept: 'dept-3' },
-    { id: 'pos-4', title: 'Omborchi', dept: 'dept-4' },
-    { id: 'pos-5', title: 'Dasturchi', dept: 'dept-5' },
-    { id: 'pos-6', title: 'HR menejer', dept: 'dept-6' },
-  ];
-
-  for (const pos of positions) {
-    await db.positions.put({
-      id: pos.id,
-      organizationId: orgId,
-      title: pos.title,
-      departmentId: pos.dept,
-      status: 'active',
-    });
-  }
-
-  // 4. Xodimlar
-  const firstNames = ['Aziz', 'Dilnoza', 'Sardor', 'Madina', 'Jasur', 'Nilufar', 'Bobur', 'Zilola', 'Otabek', 'Kamola'];
-  const lastNames = ['Karimov', 'Yusupova', 'Aliyev', 'Rahimova', 'Toshmatov', 'Saidova', 'Nazarov', 'Ergasheva', 'Xolmatov', 'Abdullayeva'];
-
-  const employees = [];
-  for (let i = 0; i < 48; i++) {
-    const firstName = firstNames[i % firstNames.length];
-    const lastName = lastNames[Math.floor(i / firstNames.length) % lastNames.length];
-    const dept = departments[i % departments.length];
-    const pos = positions[i % positions.length];
-
-    employees.push({
-      id: `emp-${i + 1}`,
-      organizationId: orgId,
-      employeeId: `EMP-${String(i + 1).padStart(3, '0')}`,
-      firstName,
-      lastName,
-      positionId: pos.id,
-      departmentId: dept.id,
-      employmentType: 'fullTime',
-      hireDate: new Date(2023, i % 12, (i % 28) + 1),
-      status: i % 10 === 0 ? 'onLeave' : 'active',
-    });
-  }
-
+  const employees = [
+    { id: 'emp-1', firstName: 'Aziz', lastName: 'Karimov', positionId: 'pos-1', departmentId: 'dept-1' },
+    { id: 'emp-2', firstName: 'Dilnoza', lastName: 'Rahimova', positionId: 'pos-2', departmentId: 'dept-2' },
+    { id: 'emp-3', firstName: 'Jasur', lastName: 'Toshmatov', positionId: 'pos-3', departmentId: 'dept-3' },
+    { id: 'emp-4', firstName: 'Malika', lastName: 'Yusupova', positionId: 'pos-4', departmentId: 'dept-4' },
+    { id: 'emp-5', firstName: 'Bobur', lastName: 'Alimov', positionId: 'pos-5', departmentId: 'dept-5' },
+  ].map((e) => ({
+    ...e,
+    organizationId,
+    employeeId: e.id.toUpperCase(),
+    employmentType: 'full-time' as const,
+    hireDate: new Date('2025-01-15'),
+    status: 'active' as const,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  }));
   await db.employees.bulkPut(employees);
 
+  const compensations = employees.map((e, i) => ({
+    id: `comp-${i + 1}`,
+    employeeId: e.id,
+    salaryType: 'monthly' as const,
+    baseAmount: (3000000 + i * 500000).toString(),
+    currency: 'UZS',
+    effectiveDate: new Date('2025-01-15'),
+    standardHours: 160,
+  }));
+  await db.compensations.clear();
+  await db.compensations.bulkPut(compensations);
+
   return {
-    organizations: 1,
+    organizationId,
+    employees: employees.length,
     departments: departments.length,
     positions: positions.length,
-    employees: employees.length,
   };
 }
 
-export async function clearDemoData() {
-  await db.employees.clear();
-  await db.departments.clear();
-  await db.positions.clear();
+export async function clearDemoData(): Promise<void> {
   await db.attendanceRecords.clear();
   await db.leaveRequests.clear();
-  await db.payrollPeriods.clear();
   await db.compensations.clear();
+  await db.compensationHistory.clear();
+  await db.employees.clear();
+  await db.positions.clear();
+  await db.departments.clear();
   await db.organizations.clear();
 }

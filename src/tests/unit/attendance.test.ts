@@ -1,37 +1,23 @@
 import { describe, it, expect } from 'vitest';
-import { calculateAttendance } from '@/workforce/attendance/engine';
+import { calculateWorkedMinutes, calculateLateMinutes, isOverlapping, isIncomplete } from '@/workforce/attendance/engine';
 
-describe('Attendance Engine', () => {
-  it('09:00 to 18:00 with 60-minute break equals 480 worked minutes', () => {
-    const result = calculateAttendance([
-      {
-        checkIn: new Date('2024-01-01T09:00:00'),
-        checkOut: new Date('2024-01-01T18:00:00'),
-        breakMinutes: 60,
-      },
-    ]);
-    expect(result.workedMinutes).toBe(480);
+describe('Attendance', () => {
+  it('09:00-18:00 with 60 min break = 480', () => {
+    expect(calculateWorkedMinutes({ checkIn: '09:00', checkOut: '18:00', breakMinutes: 60 })).toBe(480);
   });
-
-  it('22:00 to 06:00 next day with 30-minute break equals 450 worked minutes', () => {
-    const result = calculateAttendance([
-      {
-        checkIn: new Date('2024-01-01T22:00:00'),
-        checkOut: new Date('2024-01-02T06:00:00'),
-        breakMinutes: 30,
-      },
-    ]);
-    expect(result.workedMinutes).toBe(450);
+  it('Overnight 22:00-06:00 with 30 min break = 450', () => {
+    expect(calculateWorkedMinutes({ checkIn: '22:00', checkOut: '06:00', breakMinutes: 30 })).toBe(450);
   });
-
-  it('Missing check-out produces incomplete record', () => {
-    const result = calculateAttendance([
-      {
-        checkIn: new Date('2024-01-01T09:00:00'),
-        checkOut: undefined as unknown as Date,
-        breakMinutes: 0,
-      },
-    ]);
-    expect(result.isIncomplete).toBe(true);
+  it('Late 15 minutes', () => {
+    expect(calculateLateMinutes('09:00', '09:15')).toBe(15);
+  });
+  it('Overlapping intervals detected', () => {
+    expect(isOverlapping(
+      { checkIn: '09:00', checkOut: '13:00', breakMinutes: 0 },
+      { checkIn: '12:00', checkOut: '17:00', breakMinutes: 0 }
+    )).toBe(true);
+  });
+  it('Missing check-out is incomplete', () => {
+    expect(isIncomplete({ checkIn: '09:00' })).toBe(true);
   });
 });

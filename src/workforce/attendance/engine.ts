@@ -1,50 +1,37 @@
-export interface AttendanceInterval {
-  checkIn: Date;
-  checkOut: Date;
+export interface TimeInterval {
+  checkIn: string;
+  checkOut: string;
   breakMinutes: number;
 }
 
-export interface AttendanceResult {
-  workedMinutes: number;
-  lateMinutes: number;
-  earlyDepartureMinutes: number;
-  isIncomplete: boolean;
+export function toMinutes(time: string): number {
+  const [h, m] = time.split(':').map(Number);
+  return h * 60 + m;
 }
 
-export function calculateAttendance(
-  intervals: AttendanceInterval[],
-  scheduledStart?: Date,
-  scheduledEnd?: Date
-): AttendanceResult {
-  if (intervals.length === 0) {
-    return { workedMinutes: 0, lateMinutes: 0, earlyDepartureMinutes: 0, isIncomplete: true };
-  }
+export function minutesBetween(checkIn: string, checkOut: string): number {
+  let total = toMinutes(checkOut) - toMinutes(checkIn);
+  if (total < 0) total += 24 * 60;
+  return total;
+}
 
-  let totalMinutes = 0;
-  let isIncomplete = false;
+export function calculateWorkedMinutes(interval: TimeInterval): number {
+  const scheduled = minutesBetween(interval.checkIn, interval.checkOut);
+  return Math.max(0, scheduled - interval.breakMinutes);
+}
 
-  for (const interval of intervals) {
-    if (!interval.checkOut) {
-      isIncomplete = true;
-      continue;
-    }
-    const diffMs = interval.checkOut.getTime() - interval.checkIn.getTime();
-    const diffMinutes = Math.floor(diffMs / 60000);
-    totalMinutes += diffMinutes - (interval.breakMinutes || 0);
-  }
+export function calculateLateMinutes(scheduledStart: string, actualArrival: string): number {
+  return Math.max(0, toMinutes(actualArrival) - toMinutes(scheduledStart));
+}
 
-  let lateMinutes = 0;
-  let earlyDepartureMinutes = 0;
+export function isOverlapping(a: TimeInterval, b: TimeInterval): boolean {
+  const aStart = toMinutes(a.checkIn);
+  const aEnd = aStart + minutesBetween(a.checkIn, a.checkOut);
+  const bStart = toMinutes(b.checkIn);
+  const bEnd = bStart + minutesBetween(b.checkIn, b.checkOut);
+  return aStart < bEnd && bStart < aEnd;
+}
 
-  if (scheduledStart && intervals[0]?.checkIn) {
-    const lateMs = intervals[0].checkIn.getTime() - scheduledStart.getTime();
-    if (lateMs > 0) lateMinutes = Math.floor(lateMs / 60000);
-  }
-
-  if (scheduledEnd && intervals[intervals.length - 1]?.checkOut) {
-    const earlyMs = scheduledEnd.getTime() - intervals[intervals.length - 1].checkOut!.getTime();
-    if (earlyMs > 0) earlyDepartureMinutes = Math.floor(earlyMs / 60000);
-  }
-
-  return { workedMinutes: Math.max(0, totalMinutes), lateMinutes, earlyDepartureMinutes, isIncomplete };
+export function isIncomplete(interval: Partial<TimeInterval>): boolean {
+  return !interval.checkIn || !interval.checkOut;
 }
