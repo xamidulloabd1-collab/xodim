@@ -1,0 +1,37 @@
+{
+  "nav": {
+    "people": "Xodimlar",
+    "time": "Vaqt",
+    "schedule": "Jadval",
+    "payroll": "Ish haqi",
+    "leave": "Ta'til",
+    "organization": "Tashkilot",
+    "insights": "Tahlillar"
+  },
+  "common": {
+    "save": "Saqlash",
+    "cancel": "Bekor qilish",
+    "delete": "O'chirish",
+    "edit": "Tahrirlash",
+    "search": "Qidirish",
+    "filter": "Filtrlash",
+    "export": "Eksport",
+    "loading": "Yuklanmoqda..."
+  },
+  "employee": {
+    "status": {
+      "active": "Faol",
+      "onboarding": "Moslashuv",
+      "onLeave": "Ta'tilda",
+      "inactive": "Nofaol",
+      "ended": "Ishdan bo'shagan"
+    },
+    "type": {
+      "fullTime": "To'liq vaqt",
+      "partTime": "Yarim vaqt",
+      "contract": "Shartnoma",
+      "temporary": "Vaqtinchalik",
+      "internship": "Amaliyot"
+    }
+  }
+}

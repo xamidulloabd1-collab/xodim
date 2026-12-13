@@ -1,0 +1,37 @@
+{
+  "nav": {
+    "people": "Сотрудники",
+    "time": "Время",
+    "schedule": "График",
+    "payroll": "Зарплата",
+    "leave": "Отпуск",
+    "organization": "Организация",
+    "insights": "Аналитика"
+  },
+  "common": {
+    "save": "Сохранить",
+    "cancel": "Отмена",
+    "delete": "Удалить",
+    "edit": "Редактировать",
+    "search": "Поиск",
+    "filter": "Фильтр",
+    "export": "Экспорт",
+    "loading": "Загрузка..."
+  },
+  "employee": {
+    "status": {
+      "active": "Активен",
+      "onboarding": "Адаптация",
+      "onLeave": "В отпуске",
+      "inactive": "Неактивен",
+      "ended": "Уволен"
+    },
+    "type": {
+      "fullTime": "Полная занятость",
+      "partTime": "Частичная занятость",
+      "contract": "Контракт",
+      "temporary": "Временный",
+      "internship": "Стажировка"
+    }
+  }
+}

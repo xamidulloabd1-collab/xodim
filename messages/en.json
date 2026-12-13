@@ -1,0 +1,37 @@
+{
+  "nav": {
+    "people": "People",
+    "time": "Time",
+    "schedule": "Schedule",
+    "payroll": "Payroll",
+    "leave": "Leave",
+    "organization": "Organization",
+    "insights": "Insights"
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "search": "Search",
+    "filter": "Filter",
+    "export": "Export",
+    "loading": "Loading..."
+  },
+  "employee": {
+    "status": {
+      "active": "Active",
+      "onboarding": "Onboarding",
+      "onLeave": "On Leave",
+      "inactive": "Inactive",
+      "ended": "Employment Ended"
+    },
+    "type": {
+      "fullTime": "Full-time",
+      "partTime": "Part-time",
+      "contract": "Contract",
+      "temporary": "Temporary",
+      "internship": "Internship"
+    }
+  }
+}
